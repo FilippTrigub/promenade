@@ -7,6 +7,8 @@ import '../../common.dart';
 import '../../common/widgets/chat_page.dart';
 import '../../models/platform_model.dart';
 import '../../models/state_model.dart';
+import 'package:flutter_hbb/mobile/pages/scan_page.dart';
+import '../widgets/quick_action_popup_menu.dart';
 import 'connection_page.dart';
 
 abstract class PageShape extends Widget {
@@ -59,6 +61,41 @@ class HomePageState extends State<HomePage> {
     _pages.add(SettingsPage());
   }
 
+  void _handleQuickConnect() async {
+    final lastRemoteId = await bind.mainGetLastRemoteId();
+    if (lastRemoteId.isNotEmpty) {
+      connect(context, lastRemoteId);
+    }
+  }
+
+  void _handleScanQR() {
+    // Navigate to scan page
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => ScanPage()),
+    );
+  }
+
+  void _handleViewServers() {
+    // Switch to server page if available
+    final serverPageIndex = _pages.indexWhere((page) => page is ServerPage);
+    if (serverPageIndex != -1) {
+      setState(() {
+        _selectedIndex = serverPageIndex;
+      });
+    }
+  }
+
+  void _handleSettings() {
+    // Switch to settings page
+    final settingsPageIndex = _pages.indexWhere((page) => page is SettingsPage);
+    if (settingsPageIndex != -1) {
+      setState(() {
+        _selectedIndex = settingsPageIndex;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
@@ -102,7 +139,17 @@ class HomePageState extends State<HomePage> {
               }
             }),
           ),
-          body: _pages.elementAt(_selectedIndex),
+          body: Stack(
+            children: [
+              _pages.elementAt(_selectedIndex),
+              QuickActionPopupMenu(
+                onQuickConnect: _handleQuickConnect,
+                onScanQR: _handleScanQR,
+                onViewServers: _handleViewServers,
+                onSettings: _handleSettings,
+              ),
+            ],
+          ),
         ));
   }
 
